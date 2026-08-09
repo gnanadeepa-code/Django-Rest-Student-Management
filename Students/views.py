@@ -22,32 +22,14 @@ class StudentAPI(APIView):
             'enrollment_date': student.enrollment_date
         }) 
 
-    def put(self, request, pk):
-        data = request.data
+    def delete(self, request, student_id):
         try:
-            student = Student.objects.get(pk=pk)
-            student.name = data.get('name', student.name)
-            student.age = data.get('age', student.age)
-            student.email = data.get('email', student.email)
-            student.save()
-            return Response({
-                'id': student.id,
-                'name': student.name,
-                'age': student.age,
-                'email': student.email,
-                'enrollment_date': student.enrollment_date
-            })
-        except Student.DoesNotExist:
-            return Response({'error': 'Student not found'}, status=404)        
-        
-    def delete(self, request, pk):
-        try:
-            student = Student.objects.get(pk=pk)
+            student = Student.objects.get(id=student_id)
             student.delete()
             return Response({'message': 'Student deleted successfully'})
         except Student.DoesNotExist:
             return Response({'error': 'Student not found'}, status=404) 
-        
+    
     def patch(self, request, student_id):
         data = request.data
         print("PATCH request data:", data)
@@ -55,20 +37,19 @@ class StudentAPI(APIView):
             print("Looking for student with ID:", student_id)
             student = Student.objects.filter(id=student_id)
             print("Student query result:", student)
-            if 'name' in data:
-                print("Updating name to:", data['name'])
-                student.name = data['name']
-            if 'age' in data:
-                print("Updating age to:", data['age'])
-                student.age = data['age']
-            if 'email' in data:
-                print("Updating email to:", data['email'])
-                student.email = data['email']
-            student.update(name=student.name, age=student.age, email=student.email)
-            return Response({
-                'name': student.name,
-                'age': student.age,
-                'email': student.email
-            })
+            student.update(name=data['name'], age=data['age'], email=data['email'])
+            return Response("{'message': 'Student updated successfully'}")
+        except Student.DoesNotExist:
+            return Response({'error': 'Student not found'}, status=404)
+        
+    def put(self, request, student_id):
+        data = request.data
+        try:
+            student = Student.objects.get(id=student_id)
+            student.name = data['name']
+            student.age = data['age']
+            student.email = data['email']
+            student.save()
+            return Response({'message': 'Student updated successfully'})
         except Student.DoesNotExist:
             return Response({'error': 'Student not found'}, status=404)
